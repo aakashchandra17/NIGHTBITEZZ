@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import path from 'path';
+import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { env } from './config/env.js';
 import { sanitizeRequest } from './middleware/sanitize.js';
@@ -38,6 +39,9 @@ export function createApp() {
       process.env.VERCEL_PROJECT_PRODUCTION_URL &&
       origin === `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     ) {
+      return true;
+    }
+    if (process.env.RENDER_EXTERNAL_URL && origin === process.env.RENDER_EXTERNAL_URL) {
       return true;
     }
     if (env.nodeEnv !== 'production') {
@@ -86,6 +90,17 @@ export function createApp() {
   app.use('/api/admin', adminRoutes);
 
   app.use('/api/*', notFoundHandler);
+
+  // In non-Vercel production (e.g. Render / Railway / self-hosted), serve client/dist
+  const clientDistDir = path.resolve(__dirname, '../../client/dist');
+  const clientIndexFile = path.join(clientDistDir, 'index.html');
+  if (env.nodeEnv === 'production' && process.env.VERCEL !== '1' && fs.existsSync(clientIndexFile)) {
+    app.use(express.static(clientDistDir));
+    app.get('*', (_req, res) => {
+      res.sendFile(clientIndexFile);
+    });
+  }
+
   app.use(errorHandler);
 
   return app;
