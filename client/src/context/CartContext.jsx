@@ -106,6 +106,9 @@ export function CartProvider({ children }) {
   }, [isAuthenticated, authLoading, computeGuestCart]);
 
   useEffect(() => {
+    if (typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')) {
+      return;
+    }
     loadCart();
   }, [loadCart, catalogVersion]);
 

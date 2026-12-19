@@ -5,16 +5,19 @@ const skipInTest = () => env.nodeEnv === 'test';
 
 export const generalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 400,
+  max: 2500,
   standardHeaders: true,
   legacyHeaders: false,
-  skip: (req) => skipInTest() || req.path === '/public/events',
+  skip: (req) =>
+    skipInTest() ||
+    req.path === '/public/events' ||
+    (req.method === 'GET' && req.path.startsWith('/public/')),
   message: { message: 'Too many requests. Please slow down and try again shortly.' },
 });
 
 export const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 25,
+  max: 35,
   standardHeaders: true,
   legacyHeaders: false,
   skip: skipInTest,
@@ -23,7 +26,7 @@ export const authLimiter = rateLimit({
 
 export const orderLimiter = rateLimit({
   windowMs: 10 * 60 * 1000,
-  max: 30,
+  max: 40,
   standardHeaders: true,
   legacyHeaders: false,
   skip: skipInTest,

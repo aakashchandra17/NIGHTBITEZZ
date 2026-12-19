@@ -1,10 +1,12 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import { customerApi } from '../api/client';
 
 const StoreContext = createContext(null);
 
 export function StoreProvider({ children }) {
   const [catalogVersion, setCatalogVersion] = useState(0);
+  const lastSyncRef = useRef(0);
+  const sseConnectedRef = useRef(false);
   const [storeStatus, setStoreStatus] = useState({
     isOpen: true,
     openTimeFormatted: '10:00 PM',
@@ -29,47 +31,61 @@ export function StoreProvider({ children }) {
     }
   }, []);
 
-  const triggerLiveRefresh = useCallback(() => {
-    setCatalogVersion((v) => v + 1);
-    refreshStoreStatus();
-  }, [refreshStoreStatus]);
+  const triggerLiveRefresh = useCallback(
+    (force = false) => {
+      if (typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')) {
+        return;
+      }
+      const now = Date.now();
+      if (!force && now - lastSyncRef.current < 3000) {
+        return;
+      }
+      lastSyncRef.current = now;
+      setCatalogVersion((v) => v + 1);
+      refreshStoreStatus();
+    },
+    [refreshStoreStatus]
+  );
 
   useEffect(() => {
     refreshStoreStatus();
-    const timer = setInterval(refreshStoreStatus, 60_000);
+    const statusTimer = setInterval(refreshStoreStatus, 60_000);
 
     // Subscribe to real-time SSE updates from Admin mutations & order stock changes
     let es;
     if (typeof window !== 'undefined' && typeof window.EventSource !== 'undefined') {
       es = new EventSource('/api/public/events');
-      es.addEventListener('catalog-update', () => {
-        triggerLiveRefresh();
+      es.addEventListener('connected', () => {
+        sseConnectedRef.current = true;
       });
+      es.addEventListener('catalog-update', () => {
+        triggerLiveRefresh(true);
+      });
+      es.onerror = () => {
+        sseConnectedRef.current = false;
+      };
     }
 
-    // Also refresh silently on tab focus and periodically when visible (serverless fallback)
+    // Fallback poll ONLY when SSE is not connected (e.g. serverless hosts)
     const pollTimer = setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        triggerLiveRefresh();
+      if (!sseConnectedRef.current && document.visibilityState === 'visible') {
+        triggerLiveRefresh(false);
       }
-    }, 12_000);
+    }, 30_000);
 
     const onVisibility = () => {
       if (document.visibilityState === 'visible') {
-        triggerLiveRefresh();
+        triggerLiveRefresh(false);
       }
     };
-    const onFocus = () => triggerLiveRefresh();
 
     document.addEventListener('visibilitychange', onVisibility);
-    window.addEventListener('focus', onFocus);
 
     return () => {
-      clearInterval(timer);
+      clearInterval(statusTimer);
       clearInterval(pollTimer);
       if (es) es.close();
       document.removeEventListener('visibilitychange', onVisibility);
-      window.removeEventListener('focus', onFocus);
     };
   }, [refreshStoreStatus, triggerLiveRefresh]);
 
