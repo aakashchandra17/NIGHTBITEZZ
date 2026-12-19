@@ -47,7 +47,13 @@ export function StoreProvider({ children }) {
       });
     }
 
-    // Also refresh silently when switching back to the tab / app
+    // Also refresh silently on tab focus and periodically when visible (serverless fallback)
+    const pollTimer = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        triggerLiveRefresh();
+      }
+    }, 12_000);
+
     const onVisibility = () => {
       if (document.visibilityState === 'visible') {
         triggerLiveRefresh();
@@ -60,6 +66,7 @@ export function StoreProvider({ children }) {
 
     return () => {
       clearInterval(timer);
+      clearInterval(pollTimer);
       if (es) es.close();
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('focus', onFocus);

@@ -30,9 +30,16 @@ export function createApp() {
     })
   );
 
-  const isAllowedDevOrigin = (origin) => {
+  const isAllowedOrigin = (origin) => {
     if (!origin) return true;
     if (origin === env.clientUrl) return true;
+    if (process.env.VERCEL_URL && origin === `https://${process.env.VERCEL_URL}`) return true;
+    if (
+      process.env.VERCEL_PROJECT_PRODUCTION_URL &&
+      origin === `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    ) {
+      return true;
+    }
     if (env.nodeEnv !== 'production') {
       return /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$/.test(
         origin
@@ -44,7 +51,7 @@ export function createApp() {
   app.use(
     cors({
       origin: (origin, callback) => {
-        if (isAllowedDevOrigin(origin)) {
+        if (isAllowedOrigin(origin)) {
           return callback(null, true);
         }
         return callback(new Error('Not allowed by CORS'));

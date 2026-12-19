@@ -25,6 +25,7 @@ export default function AdminProducts() {
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [uploading, setUploading] = useState(false);
+  const [bootstrapping, setBootstrapping] = useState(false);
   const [error, setError] = useState('');
 
   const loadAll = async () => {
@@ -123,6 +124,19 @@ export default function AdminProducts() {
     await loadAll();
   };
 
+  const handleBootstrapCatalog = async () => {
+    setBootstrapping(true);
+    setError('');
+    try {
+      await adminApi.post('/bootstrap-catalog');
+      await loadAll();
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to load default menu');
+    } finally {
+      setBootstrapping(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -132,14 +146,26 @@ export default function AdminProducts() {
             Changes immediately reflect on the customer website.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={openCreate}
-          className="px-4 py-2.5 rounded-xl bg-[#FF762E] text-white font-display font-bold text-xs tracking-wider flex items-center gap-2 shadow-neon-orange"
-        >
-          <Plus className="w-4 h-4" />
-          ADD PRODUCT
-        </button>
+        <div className="flex flex-wrap gap-2">
+          {products.length === 0 && (
+            <button
+              type="button"
+              disabled={bootstrapping}
+              onClick={handleBootstrapCatalog}
+              className="px-4 py-2.5 rounded-xl bg-[#00D9FF] text-[#050610] font-display font-bold text-xs tracking-wider"
+            >
+              {bootstrapping ? 'LOADING MENU...' : 'LOAD INITIAL 34-SNACK MENU'}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={openCreate}
+            className="px-4 py-2.5 rounded-xl bg-[#FF762E] text-white font-display font-bold text-xs tracking-wider flex items-center gap-2 shadow-neon-orange"
+          >
+            <Plus className="w-4 h-4" />
+            ADD PRODUCT
+          </button>
+        </div>
       </div>
 
       <div className="rounded-2xl bg-[#101426] border border-white/10 overflow-x-auto">

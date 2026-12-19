@@ -17,6 +17,7 @@ import { getOrCreateStoreSettings } from './publicRoutes.js';
 import { evaluateStoreStatus } from '../utils/storeHours.js';
 import { cancelOrRejectOrderAndRestoreStock } from '../utils/inventory.js';
 import { broadcastCatalogUpdate } from '../utils/liveEvents.js';
+import { seedCatalogAndDefaults } from '../scripts/seedAll.js';
 
 const router = express.Router();
 router.use(authenticateAdmin);
@@ -938,6 +939,15 @@ router.delete('/admins/:id', async (req, res, next) => {
     return res.json({ message: 'Admin account removed.' });
   } catch (err) {
     return next(err);
+  }
+});
+
+router.post('/bootstrap-catalog', async (req, res, next) => {
+  try {
+    const count = await seedCatalogAndDefaults(req.admin._id);
+    res.json({ message: `Loaded ${count} catalog snacks, categories, and default hostels.`, count });
+  } catch (err) {
+    next(err);
   }
 });
 

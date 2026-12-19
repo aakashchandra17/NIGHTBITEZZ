@@ -4,14 +4,11 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { v2 as cloudinary } from 'cloudinary';
 import { env, isCloudinaryConfigured } from '../config/env.js';
+import { HttpError } from '../utils/inventory.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const uploadsDir = path.resolve(__dirname, '../../uploads');
-
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
-}
 
 if (isCloudinaryConfigured()) {
   cloudinary.config({
@@ -54,6 +51,17 @@ export async function saveProductImage(file) {
       url: result.secure_url,
       provider: 'cloudinary',
     };
+  }
+
+  if (process.env.VERCEL === '1') {
+    throw new HttpError(
+      503,
+      'Image upload on Vercel requires CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET environment variables (or paste an image URL).'
+    );
+  }
+
+  if (!fs.existsSync(uploadsDir)) {
+    fs.mkdirSync(uploadsDir, { recursive: true });
   }
 
   const extMap = {

@@ -581,10 +581,7 @@ function buildCatalogProducts(categoryMap) {
   ];
 }
 
-async function seedAll() {
-  await connectDB(env.mongodbUri);
-  const admin = await ensureSeedAdmin();
-
+export async function seedCatalogAndDefaults(adminId = null) {
   // Store Settings
   const settings = await StoreSettings.findOneAndUpdate(
     { key: 'default' },
@@ -650,7 +647,7 @@ async function seedAll() {
         previousStock: 0,
         newStock: created.stock,
         reason: 'Initial menu catalog seed',
-        performedByAdmin: admin._id,
+        performedByAdmin: adminId,
       });
     } else {
       existing.imageUrl = prod.imageUrl;
@@ -666,12 +663,20 @@ async function seedAll() {
 
   // Remove any offers (offers disabled)
   await Offer.deleteMany({});
+  return catalogProducts.length;
+}
 
-  console.log(`[SEED] NIGHTBITE seeded ${catalogProducts.length} products with real images.`);
+async function seedAll() {
+  await connectDB(env.mongodbUri);
+  const admin = await ensureSeedAdmin();
+  const count = await seedCatalogAndDefaults(admin._id);
+  console.log(`[SEED] NIGHTBITEZZ seeded ${count} products with real images.`);
   process.exit(0);
 }
 
-seedAll().catch((err) => {
-  console.error('[SEED ERROR]', err);
-  process.exit(1);
-});
+if (process.argv[1]?.endsWith('seedAll.js')) {
+  seedAll().catch((err) => {
+    console.error('[SEED ERROR]', err);
+    process.exit(1);
+  });
+}
