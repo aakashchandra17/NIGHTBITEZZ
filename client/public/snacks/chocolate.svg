@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#A855F7" stop-opacity="0.38"/>
+      <stop offset="65%" stop-color="#00D9FF" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#050610" stop-opacity="1"/>
+    </radialGradient>
+  </defs>
+  <rect width="320" height="320" rx="28" fill="url(#bg)"/>
+  <rect x="86" y="64" width="148" height="192" rx="18" fill="#18122B" stroke="#A855F7" stroke-width="3"/>
+  <rect x="102" y="80" width="116" height="160" rx="10" fill="#0B1020" stroke="#00D9FF" stroke-opacity="0.4"/>
+  <g stroke="#A855F7" stroke-width="2" fill="#2A1746">
+    <rect x="114" y="96" width="40" height="32" rx="6"/>
+    <rect x="166" y="96" width="40" height="32" rx="6"/>
+    <rect x="114" y="138" width="40" height="32" rx="6"/>
+    <rect x="166" y="138" width="40" height="32" rx="6"/>
+  </g>
+  <rect x="106" y="182" width="108" height="44" rx="8" fill="#A855F7" fill-opacity="0.22" stroke="#00D9FF" stroke-width="2"/>
+  <text x="160" y="209" text-anchor="middle" fill="#FFFFFF" font-family="Orbitron, sans-serif" font-size="12" font-weight="700" letter-spacing="2">DARK VOID</text>
+</svg>

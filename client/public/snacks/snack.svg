@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#A855F7" stop-opacity="0.38"/>
+      <stop offset="65%" stop-color="#FF36C9" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#050610" stop-opacity="1"/>
+    </radialGradient>
+  </defs>
+  <rect width="320" height="320" rx="28" fill="url(#bg)"/>
+  <polygon points="160,54 246,104 246,216 160,266 74,216 74,104" fill="#111630" stroke="#A855F7" stroke-width="3"/>
+  <polygon points="160,78 224,115 224,205 160,242 96,205 96,115" fill="#0B1020" stroke="#00D9FF" stroke-width="2"/>
+  <text x="160" y="166" text-anchor="middle" fill="#FFFFFF" font-family="Orbitron, sans-serif" font-size="14" font-weight="800" letter-spacing="2">LOOT BOX</text>
+</svg>
